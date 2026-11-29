@@ -312,6 +312,18 @@ const I18N = {
     hoursWrong: 'সময় ভুল মনে হচ্ছে?',
     correctionReported: 'সংশোধন জানানো হয়েছে — যাচাই হয়নি',
     results: (n, total) => `${formatNumber(total, 'bn')}টির মধ্যে ${formatNumber(n, 'bn')}টি দেখাচ্ছে`,
+    tonightPlan: (open, late, name, time) => `এখন খোলা ${formatNumber(open, 'bn')}টি · গভীর রাত পর্যন্ত ${formatNumber(late, 'bn')}টি · সবচেয়ে দেরিতে বন্ধ হয় ${name} (${time})`,
+    tonightPlan24h: (open, late, name) => `এখন খোলা ${formatNumber(open, 'bn')}টি · গভীর রাত পর্যন্ত ${formatNumber(late, 'bn')}টি · ${name} সারারাত খোলা (২৪ ঘণ্টা)`,
+    tonightPlanShort: (open, late) => `এখন খোলা ${formatNumber(open, 'bn')}টি · গভীর রাত পর্যন্ত ${formatNumber(late, 'bn')}টি`,
+    quickLinksLabel: 'এক ট্যাপে:',
+    quickLink: (area, count) => `${area} · এখন খোলা ${formatNumber(count, 'bn')}টি`,
+    emgTitle: 'জরুরি অবস্থায়',
+    emgNote: 'জীবন-হুমকি জরুরি অবস্থায় প্রথমে ৯৯৯-এ কল করুন। হাসপাতালের হটলাইন জরুরি বিভাগের জন্য। নম্বর যাচাই: ২৯ নভেম্বর ২০২৬।',
+    emg999: '৯৯৯ — জাতীয় জরুরি সেবা',
+    emgHealth: '১৬২৬৩ — স্বাস্থ্য বাতায়ন',
+    emgSquare: 'স্কয়ার হাসপাতাল — ১০৬১৬',
+    emgEvercare: 'এভারকেয়ার — ১০৬৭৮',
+    emgUnited: 'ইউনাইটেড — ১০৬৬৬',
     empty: 'কোনো ফার্মেসি মেলেনি — খোঁজ বা ফিল্টার বদলে দেখুন।',
     emptySuggest: area => `আপনি কি “${area}” খুঁজছিলেন?`,
     emptyReset: 'সব ফিল্টার মুছুন',
@@ -321,7 +333,7 @@ const I18N = {
     offlineNote: savedAt => `আপনি অফলাইনে আছেন — সর্বশেষ সেভ করা তালিকা দেখাচ্ছেন (${savedAt})।`,
     offlineNoteNoDate: 'আপনি অফলাইনে আছেন — সর্বশেষ সেভ করা তালিকা দেখাচ্ছেন।',
     aboutTitle: 'তথ্য যাচাই নিয়ে',
-    aboutText: 'সব ফোন নম্বর, ঠিকানা ও সময় প্রকাশিত উৎস থেকে যাচাই করা — ২৬ নভেম্বর ২০২৬। কোনো নম্বর বা সময় বানানো হয়নি। যেখানে যাচাই করা যায়নি, সেখানে “নিশ্চিত নয়” লেখা আছে। সময় বদলাতে পারে, তাই যাওয়ার আগে ফোন করে নিন।',
+    aboutText: 'সব ফোন নম্বর, ঠিকানা ও সময় প্রকাশিত উৎস থেকে যাচাই করা — ২৯ নভেম্বর ২০২৬। কোনো নম্বর বা সময় বানানো হয়নি। যেখানে যাচাই করা যায়নি, সেখানে “নিশ্চিত নয়” লেখা আছে। সময় বদলাতে পারে, তাই যাওয়ার আগে ফোন করে নিন।',
     aboutSources: 'উৎস: Islamia Pharmacy (অফিসিয়াল সাইট), Lazz Pharma (অফিসিয়াল সাইট), Popular Medicine Corner, IBN SINA, Tamanna Pharmacy, হাসপাতাল ফার্মেসি, প্রকাশিত ডিরেক্টরি। পুরো তালিকা ও উৎস GitHub রিপোতে আছে।',
     footer: 'RaatPharmacy — Arohon Build for Bangladesh। জরুরি অবস্থায় ৯৯৯-এ কল করুন।',
     sheetTitle: 'সময় ভুল মনে হচ্ছে?',
@@ -377,6 +389,18 @@ const I18N = {
     hoursWrong: 'Hours wrong?',
     correctionReported: 'Correction reported — not yet verified',
     results: (n, total) => `Showing ${n} of ${total}`,
+    tonightPlan: (open, late, name, time) => `Open now ${open} · open late ${late} · closes latest: ${name} (${time})`,
+    tonightPlan24h: (open, late, name) => `Open now ${open} · open late ${late} · ${name} is open all night (24 hours)`,
+    tonightPlanShort: (open, late) => `Open now ${open} · open late ${late}`,
+    quickLinksLabel: 'One tap:',
+    quickLink: (area, count) => `${area} · open now (${count})`,
+    emgTitle: 'In an emergency',
+    emgNote: 'In a life-threatening emergency, call 999 first. Hospital hotlines are for their emergency departments. Numbers verified 29 Nov 2026.',
+    emg999: '999 — National Emergency Service',
+    emgHealth: '16263 — Health Helpline (Shastho Batayan)',
+    emgSquare: 'Square Hospital — 10616',
+    emgEvercare: 'Evercare — 10678',
+    emgUnited: 'United — 10666',
     empty: 'No pharmacy matched — try a different search or filter.',
     emptySuggest: area => `Did you mean “${area}”?`,
     emptyReset: 'Clear all filters',
@@ -386,7 +410,7 @@ const I18N = {
     offlineNote: savedAt => `You are offline — showing the last saved list (${savedAt}).`,
     offlineNoteNoDate: 'You are offline — showing the last saved list.',
     aboutTitle: 'About the data',
-    aboutText: 'Every phone number, address and opening-hours value was verified from a published source — 26 Nov 2026. Nothing was invented. Where it could not be verified, it says “not confirmed”. Hours can change, so call ahead before going.',
+    aboutText: 'Every phone number, address and opening-hours value was verified from a published source — 29 Nov 2026. Nothing was invented. Where it could not be verified, it says “not confirmed”. Hours can change, so call ahead before going.',
     aboutSources: 'Sources: Islamia Pharmacy (official site), Lazz Pharma (official site), Popular Medicine Corner, IBN SINA, Tamanna Pharmacy, hospital pharmacies, published directories. The full list and sources are in the GitHub repo.',
     footer: 'RaatPharmacy — Arohon Build for Bangladesh. In an emergency, call 999.',
     sheetTitle: 'Hours look wrong?',
@@ -414,6 +438,8 @@ const AREA_BN = {
   Gandaria: 'গেন্ডারিয়া', 'Green Road': 'গ্রিন রোড', Kallyanpur: 'কল্যাণপুর',
   Motijheel: 'মতিঝিল', 'Old Dhaka': 'পুরান ঢাকা', Ramna: 'রমনা',
   Shantinagar: 'শান্তিনগর', Siddheswari: 'সিদ্ধেশ্বরী', Tejgaon: 'তেজগাঁও',
+  Aftabnagar: 'আফতাবনগর', Agargaon: 'আগারগাঁও', Badda: 'বাড্ডা', Bosila: 'বসিলা',
+  Jurain: 'জুরাইন', Khilkhet: 'খিলখেত', Wari: 'ওয়ারী', Keraniganj: 'কেরানীগঞ্জ',
 };
 function areaLabel(area, lang) {
   return lang === 'bn' ? (AREA_BN[area] || area) : area;
@@ -747,7 +773,71 @@ function renderPageText(text) {
   document.getElementById('submitCorrect').textContent = text.submit;
   document.getElementById('sheetNote').textContent = text.sheetNote;
   document.getElementById('langToggle').textContent = text.langButton;
+  document.getElementById('emergencyTitle').textContent = text.emgTitle;
+  document.getElementById('emergencyNote').textContent = text.emgNote;
+  document.getElementById('emg999').textContent = text.emg999;
+  document.getElementById('emgHealth').textContent = text.emgHealth;
+  document.getElementById('emgSquare').textContent = text.emgSquare;
+  document.getElementById('emgEvercare').textContent = text.emgEvercare;
+  document.getElementById('emgUnited').textContent = text.emgUnited;
+  document.getElementById('quickLinksLabel').textContent = text.quickLinksLabel;
   document.getElementById('clock').textContent = clockText();
+}
+
+// Tonight at a glance, computed live from the data: how many are open
+// now, how many stay open late tonight, and which open pharmacy closes
+// latest. Nothing is hardcoded — the numbers and the name follow the
+// visitor's clock and today's real hours (including Friday closures).
+function renderTonightPlan(text, date) {
+  const today = date || new Date();
+  const now = nowMinutes(today);
+  const openList = pharmacies.filter(p => isOpenAt(p, now, today) === true);
+  const lateCount = pharmacies.filter(p => isLateNight(p, today)).length;
+  // Latest closer among the pharmacies open right now, ignoring 24h
+  // ones: they never close, so they would always "win" and the line
+  // would never name a closing time.
+  let latest = null;
+  let latestClose = -1;
+  let latest24h = null;
+  for (const p of openList) {
+    const h = hoursForDay(p, today);
+    if (!h || h.closed) continue;
+    if (h.hours24) { if (!latest24h) latest24h = p; continue; }
+    const close = effectiveClose(p, today);
+    if (close > latestClose) { latestClose = close; latest = p; }
+  }
+  const el = document.getElementById('tonightPlan');
+  if (latest) {
+    const h = hoursForDay(latest, today);
+    el.textContent = text.tonightPlan(openList.length, lateCount, latest.name, formatTime(h.close, lang));
+  } else if (latest24h) {
+    el.textContent = text.tonightPlan24h(openList.length, lateCount, latest24h.name);
+  } else {
+    el.textContent = text.tonightPlanShort(openList.length, lateCount);
+  }
+}
+
+let areaQuickLinksSig = '';
+// One-tap area shortcuts: the five areas with the most pharmacies open
+// right now. Rebuilt only when the ranking changes (same signature
+// guard as the area <select>), so a rebuild never steals focus from a
+// chip the visitor just tapped.
+function renderAreaQuickLinks(text, date) {
+  const today = date || new Date();
+  const now = nowMinutes(today);
+  const counts = new Map();
+  for (const p of pharmacies) {
+    if (isOpenAt(p, now, today) === true) counts.set(p.area, (counts.get(p.area) || 0) + 1);
+  }
+  const top = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 5);
+  const signature = lang + '|' + top.map(([a, n]) => `${a}:${n}`).join(',');
+  if (signature === areaQuickLinksSig) return;
+  areaQuickLinksSig = signature;
+  document.getElementById('areaQuickLinks').innerHTML = top.map(([area, n]) =>
+    `<button type="button" class="area-quick-chip" data-area="${escapeHtml(area)}">${escapeHtml(text.quickLink(areaLabel(area, lang), n))}</button>`
+  ).join('');
 }
 
 // Refresh the three stat chips and their pressed states so the chips
@@ -865,6 +955,8 @@ function render(opts) {
   const today = new Date();
   renderPageText(text);
   renderStats(text, today);
+  renderTonightPlan(text, today);
+  renderAreaQuickLinks(text, today);
   renderAreaOptions(text);
   renderFilterControls(text);
   const list = filteredList(state, today);
@@ -993,6 +1085,8 @@ function refreshOpenStatuses() {
   const lateCount = pharmacies.filter(p => isLateNight(p, today)).length;
   document.getElementById('statOpen').textContent = formatNumber(openCount, lang);
   document.getElementById('statLate').textContent = formatNumber(lateCount, lang);
+  renderTonightPlan(text, today);
+  renderAreaQuickLinks(text, today);
   const pharmacyById = new Map(pharmacies.map(p => [p.id, p]));
   document.querySelectorAll('#pharmacyList .card').forEach(cardElement => {
     const pharmacy = pharmacyById.get(cardElement.dataset.id);
@@ -1048,7 +1142,7 @@ function requestNearest() {
   }
   navigator.geolocation.getCurrentPosition(
     pos => {
-      // 21 pharmacies have verified coordinates; if none did, say so
+      // Some pharmacies have verified coordinates; if none did, say so
       // instead of sorting silently by nothing.
       const anyGeo = pharmacies.some(p => p.lat != null && p.lng != null);
       if (!anyGeo) {
@@ -1297,6 +1391,17 @@ function init() {
   });
   document.getElementById('statChipOpen').addEventListener('click', () => { state.openNow = !state.openNow; render({ announce: true }); });
   document.getElementById('statChipLate').addEventListener('click', () => { state.late = !state.late; render({ announce: true }); });
+  document.getElementById('areaQuickLinks').addEventListener('click', e => {
+    // One tap applies that area + the open-now filter, then jumps to
+    // the list — the 2 AM visitor should not have to hunt for filters.
+    const chip = e.target.closest('[data-area]');
+    if (!chip) return;
+    state.area = chip.getAttribute('data-area');
+    state.openNow = true;
+    document.getElementById('areaFilter').value = state.area;
+    render({ announce: true });
+    document.getElementById('pharmacyList').scrollIntoView();
+  });
   document.getElementById('nearestBtn').addEventListener('click', () => {
     if (state.nearest) { state.nearest = false; state.sort = 'recommended'; render({ announce: true }); return; }
     requestNearest();

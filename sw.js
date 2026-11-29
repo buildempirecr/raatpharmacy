@@ -13,10 +13,10 @@
 //   timeout so a stalled connection falls back to the cache instead
 //   of hanging the page on its skeleton.
 // WHY the version in the cache name: a service worker only picks up
-// changed files when the cache name changes, so bump v7 -> v8 (and so
+// changed files when the cache name changes, so bump v9 -> v10 (and so
 // on) on every release that touches a cached file, or visitors keep
 // seeing the old version.
-const CACHE = 'raatpharmacy-v8';
+const CACHE = 'raatpharmacy-v10';
 const ASSETS = [
   './',
   'index.html',
@@ -28,6 +28,22 @@ const ASSETS = [
   'icon.svg',
   'icon-192.png',
   'icon-512.png',
+  // Self-hosted fonts (see the @font-face block in styles.css): precached
+  // so the offline page renders in the real typefaces, not fallbacks.
+  'fonts/hind-siliguri-400-bengali.woff2',
+  'fonts/hind-siliguri-400-latin.woff2',
+  'fonts/hind-siliguri-400-latin-ext.woff2',
+  'fonts/hind-siliguri-500-bengali.woff2',
+  'fonts/hind-siliguri-500-latin.woff2',
+  'fonts/hind-siliguri-500-latin-ext.woff2',
+  'fonts/hind-siliguri-600-bengali.woff2',
+  'fonts/hind-siliguri-600-latin.woff2',
+  'fonts/hind-siliguri-600-latin-ext.woff2',
+  'fonts/hind-siliguri-700-bengali.woff2',
+  'fonts/hind-siliguri-700-latin.woff2',
+  'fonts/hind-siliguri-700-latin-ext.woff2',
+  'fonts/sora-latin.woff2',
+  'fonts/sora-latin-ext.woff2',
   'blog/',
   'blog/index.html',
   'blog/blog.css',

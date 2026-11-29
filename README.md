@@ -39,7 +39,10 @@ vercel --prod
 
 ## Features
 
-- **94 verified pharmacies** across 41 Dhaka areas (plus one verified Islamia branch in Narsingdi, labelled as outside Dhaka)
+- **110 verified pharmacies** across 45 Dhaka areas (plus one verified Islamia branch in Narsingdi, labelled as outside Dhaka)
+- **Emergency strip** — the national emergency number 999 first, then the DGHS health helpline 16263 and the published hotlines of the hospitals already in the data (Square 10616, Evercare 10678, United 10666), each a `tel:` link. Every number was verified 29 Nov 2026 from official or government sources; Dhaka Medical's number was left out because published sources disagree on it.
+- **"Tonight at a glance"** — a live-computed line above the results: how many pharmacies are open now, how many stay open late, and which open pharmacy closes latest (24h ones are named separately so they don't always win). Nothing is hardcoded; it recomputes on every render and on the 60-second status refresh.
+- **Per-area quick links** — one-tap chips under the hero showing the five areas with the most pharmacies open right now; tapping one applies that area + the open-now filter together.
 - **Search** by pharmacy name, area, address or phone number (Bangla + English; a phone search matches `01677…`, `+8801677…` and the spaced display form alike)
 - **Empty search suggests the closest area** — a typo like "gulsan" offers "Did you mean Gulshan?" instead of a dead end
 - **"Open now" toggle** — computed live from the visitor's own clock, including overnight hours (e.g. 8:00 AM–1:30 AM counts as open at 1:00 AM) and per-day hours where a source states them (see "Day-based hours" below)
@@ -50,13 +53,14 @@ vercel --prod
 - **"Hours wrong?"** — a visitor can report a correction; it is saved only in their own browser (`localStorage`) and shown as "Correction reported — not yet verified". Listed hours are never silently changed, and the toast says plainly that the team has not been told yet (with a mail link to tell them)
 - **Shareable links** — search, filters and sort live in the URL, and every card has a share button (deep link to that pharmacy). A deep link scrolls to its card even when opened while already on the finder, and if the current filters would hide the card they are cleared so the link always lands.
 - **Bangla + English toggle** (default Bangla, remembered), mobile-first, dark night-friendly design, big tap targets (≥44px), keyboard focus kept during typing, dialog with focus trap + Escape
-- **Offline** — service worker caches the app shell + data; manifest, skeleton loading and a Bangla error message with retry when the data fails to load. The app shell is served stale-while-revalidate, but the pharmacy data is network-first (5s timeout, cache fallback) so a visitor never sees yesterday's hours.
+- **Offline** — service worker caches the app shell + data; manifest, skeleton loading and a Bangla error message with retry when the data fails to load. The app shell is served stale-while-revalidate, but the pharmacy data is network-first (5s timeout, cache fallback) so a visitor never sees yesterday's hours. The manifest has a maskable 512×512 icon, `categories: ["medical", "health"]` and an `id`, so the install prompt is clean on Android; the offline page shows the cached list with the date it was saved. Fonts are self-hosted in `fonts/` (the exact Google Fonts woff2 files — Hind Siliguri 400/500/600/700, Sora variable wght 400–800) and precached, so there is no external request at all and the offline page renders in the real typefaces.
 
 ## What is verified vs not verified
 
-- **Verified:** every phone number, address and opening-hours value in `data/pharmacies.json` was copied from a published source listed in that entry's `source` field. All entries carry a `lastVerified` date (25 Nov 2026 for the original 41, 26 Nov 2026 for the 53 added later).
-- **Not verified / not listed:** where a phone or hours could not be verified, the field is `null` and the UI says "Phone not listed" / "Hours not confirmed" — never a guess. 2 entries have no listed phone; 33 have unconfirmed hours (mostly Lazz branches — the chain's official list publishes phone + address but no hours).
-- **Phone verification:** a number is flagged `phoneVerified: false` when it looks like a placeholder (an ascending/descending run of 5+ digits or 5+ identical digits) — e.g. Care Pharmacy Banani `+8801612345680` contains `123456`, so it is shown unverified with no WhatsApp button. A 4-digit repeat alone does not flag a number: Islamia Habib `+8801763666686` (contains `6666`) stays verified because it is published on the chain's own official site. 86 of the 92 listed phones are verified.
+- **Verified:** every phone number, address and opening-hours value in `data/pharmacies.json` was copied from a published source listed in that entry's `source` field. All entries carry a `lastVerified` date (17 on 25 Nov 2026, 7 on 26 Nov 2026, 86 on 29 Nov 2026 — the round-3 re-verification below).
+- **Round 3 re-verification (29 Nov 2026):** 74 entries re-checked against live sources (official chain sites, directories, hospital helpline lists). 1 changed — Lazz Pharma Kalabagan's phone, from the directory landline `02-9111843` to the branch mobile `01721 652 925` now published on the chain's official branch list (the old number is kept in the entry's notes). 0 downgraded to unverified. Confirmed unchanged: all 7 Islamia branches, all 33 Lazz branches checked, all 12 Popular branches, all 10 IBN SINA branches, 3 Tamanna branches. Two directory-vs-directory hour conflicts were kept with a note rather than nulled, because the contradicting pages demonstrably conflate listings (wrong phone on the same page): Lazz Uttara 1 and Lazz Panthapath. Lazz Mohammadpur has an ambiguous second number (official list `01707 006 577` at "22/5 Tajmahal Road" vs data `01911 159 025` at "25/5 Tajmahal Road") — left unchanged, flagged here. 16 new entries were added the same day (11 more Lazz branches, 1 Popular, 3 Tamanna, Bangladesh Specialized Hospital Pharmacy), all with `lastVerified: 2026-11-29` and a source. Branches deliberately not added: Lazz Nodda and Vatara (no phone published anywhere), Lazz Rupnagar Road 5 (no phone; likely the same shop as the existing Rupnagar entry), Lazz Shantinagar/Kakrail (same shop as the existing Kakrail entry), IBN SINA Jatrabari and Keraniganj (diagnostic centres, no published pharmacy phone), National Heart Foundation and Ibrahim Cardiac pharmacies (hospitals verified 24/7, no explicit pharmacy evidence), Tamanna Mirpur Section 6 (address conflict, no phone) and Uttara Sector 7 (no phone), and all branches outside Dhaka metro.
+- **Not verified / not listed:** where a phone or hours could not be verified, the field is `null` and the UI says "Phone not listed" / "Hours not confirmed" — never a guess. 2 entries have no listed phone; 42 have unconfirmed hours (mostly Lazz branches — the chain's official list publishes phone + address but no hours).
+- **Phone verification:** a number is flagged `phoneVerified: false` when it looks like a placeholder (an ascending/descending run of 5+ digits or 5+ identical digits) — e.g. Care Pharmacy Banani `+8801612345680` contains `123456`, so it is shown unverified with no WhatsApp button. A 4-digit repeat alone does not flag a number: Islamia Habib `+8801763666686` (contains `6666`) stays verified because it is published on the chain's own official site. 102 of the 108 listed phones are verified.
 - **Conflicts handled:** where two listings disagreed, the official site was used first for Islamia; for Lazz the bdyellowpages listing was used and the conflict noted in the entry. Tamanna Bashundhara lists "24 hours" in one place and "7 AM–1 AM" on the North South University safety page — the safer 7 AM–1 AM is used, with a note. Popular Diagnostics' official homepage shows head-office hotline `09666 787801`, but the site footer and older directories show `09613 787801` — the homepage number is used and the discrepancy is noted on each Popular entry.
 - **Stock:** never shown. The app always tells the visitor to call ahead.
 
@@ -71,12 +75,12 @@ Most pharmacies keep the same hours every day. Where a source actually states di
 
 ## Distances
 
-21 of the 94 pharmacies have verified coordinates (`lat`/`lng`). They were geocoded on 26 Nov 2026 with OpenStreetMap Nominatim and Google Maps place listings, and a point was accepted only when the pharmacy name **and** road/area both matched — no area-centre guesses, no invented points. The other 73 stay without coordinates (no confident match exists in the map data yet). A distance is shown only for pharmacies that have coordinates, and only after the visitor shares a location; the directions link uses `lat,lng` when known, otherwise a name+address search.
+25 of the 110 pharmacies have verified coordinates (`lat`/`lng`). They were geocoded with OpenStreetMap Nominatim and Google Maps place listings, and a point was accepted only when the pharmacy name **and** road/area both matched — no area-centre guesses, no invented points. Round 3 (29 Nov 2026) retried Nominatim for the 89 pharmacies still without coordinates (three query forms per pharmacy, a strict matcher that also rejects a same-chain branch in the same area, Dhaka bounding box) and gained 4: Lazz Gulshan 1, IBN SINA Specialized Hospital Dhanmondi, Tamanna Chamelibagh, Holy Family Eskaton. The other 85 stay without coordinates — Nominatim simply has no point-of-interest entry for most Dhaka pharmacy branches (a direct test: "Lazz Pharma Bashundhara" returns nothing, "Lazz Pharma Kalabagan" returns the Panthapath branch, correctly rejected). Google Maps place search was not retried in round 3 — it needs an API key or a signed-in browser session, neither of which this round had. A distance is shown only for pharmacies that have coordinates, and only after the visitor shares a location; the directions link uses `lat,lng` when known, otherwise a name+address search. Provenance for every point is in `coordinates.json` (25 entries); the round-3 matcher is `round3-geocode.py`.
 
 ## Share preview (SEO)
 
 - Canonical URL, Open Graph tags and a Twitter `summary_large_image` card in `index.html`; `og.png` (1200×630, drawn with Python/PIL from the brand — deep emerald + mint, moon mark, no stock photos, no invented claims).
-- JSON-LD `ItemList` in `index.html` — one `Pharmacy` item per entry, with `telephone` only where `phoneVerified` is true and `openingHoursSpecification` only where hours are verified. **If the data changes, regenerate this block too.**
+- JSON-LD `ItemList` in `index.html` — one `Pharmacy` item per entry, with `telephone` only where `phoneVerified` is true and `openingHoursSpecification` only where hours are verified. **If the data changes, regenerate this block with `python3 round3-jsonld.py`** (it reproduces the hand-written block exactly — verified by diffing the first 94 items, where the only difference after round 3 is the intended Kalabagan phone change).
 
 ## Blog / guides (SEO)
 
@@ -96,13 +100,18 @@ raatpharmacy/
 ├── index.html            # Page structure + SEO/OG tags + JSON-LD
 ├── styles.css            # Night-friendly mobile-first styles, no framework
 ├── app.js                # All logic: open-now math, filters, i18n, corrections
-├── sw.js                 # Service worker (stale-while-revalidate shell, network-first data)
+├── sw.js                 # Service worker (stale-while-revalidate shell, network-first data) — cache v10
 ├── manifest.webmanifest  # Installable PWA manifest
+├── fonts/                # Self-hosted woff2 files (Hind Siliguri + Sora, precached by sw.js)
 ├── og.png                # Share preview image (1200×630)
 ├── icon.svg / icon-192.png / icon-512.png
 ├── vercel.json           # Static hosting config (clean URLs)
 ├── data/
-│   └── pharmacies.json   # 94 verified pharmacies + sources + verification note
+│   └── pharmacies.json   # 110 verified pharmacies + sources + verification note
+├── round3-data-update.py # Research script: round-3 re-verification + 16 new entries (kept for audit)
+├── round3-geocode.py     # Research script: Nominatim retry (round 3, +4 coordinates)
+├── round3-jsonld.py      # Regenerates the JSON-LD block in index.html from pharmacies.json
+├── round3-regression.py  # Playwright regression (Chromium, 5 viewports × light/dark × bn/en)
 ├── blog/
 │   ├── build_blog.py     # Generates all blog pages + sitemap + robots from pharmacies.json
 │   ├── blog.css          # Article typography (reuses styles.css for the rest)
@@ -111,7 +120,7 @@ raatpharmacy/
 ├── sitemap.xml           # Homepage + blog index + 6 articles (generated)
 ├── robots.txt            # Allow all + sitemap (generated)
 ├── new-pharmacies.json   # Research output: the 53 entries added 26 Nov 2026
-├── coordinates.json      # Research output: the 21 confident geocoding matches
+├── coordinates.json      # Research output: the 25 confident geocoding matches
 └── README.md
 ```
 
@@ -119,13 +128,13 @@ raatpharmacy/
 
 1. In `blog/build_blog.py`, add a new `body()` function (Bangla prose, 600–900 words) and an entry in `ARTICLES` with `slug`, `title` (≤60 chars), `description` (≤155 chars), `h1`, `lede`, `teaser`, `cta_href` (finder link with query params) and `cta_text`.
 2. Add the slug to `RELATED` (2–3 other articles) and to the other articles' related lists where it fits.
-3. Add the slug to the `ASSETS` list in `sw.js` and bump the cache name (`raatpharmacy-v7` → `v8`).
+3. Add the slug to the `ASSETS` list in `sw.js` and bump the cache name (`raatpharmacy-v10` → `v11`).
 4. If the article needs an illustration, add a flat illustration to `img/` (named `blog-<slug>.webp`, 960×540, WebP) and set the article's `image` + `image_alt` fields — never use a photo of a real pharmacy, and label every image as an illustration.
 5. Run `python3 blog/build_blog.py` and check the printed word counts and the verification script before pushing.
 
 ## Code style (readable code)
 
-This project is judged partly on readable code, so every line is written for a reader years from now: clear descriptive names (no cryptic abbreviations), short functions that do one thing, a short comment above each section explaining **why** it exists (not just what it does), consistent formatting, no clever one-liners, no dead code. If shorter and clearer conflict, clearer wins. The service worker cache name (`raatpharmacy-v7` in `sw.js`) must be bumped on every release that changes a cached file, or visitors keep seeing the old version.
+This project is judged partly on readable code, so every line is written for a reader years from now: clear descriptive names (no cryptic abbreviations), short functions that do one thing, a short comment above each section explaining **why** it exists (not just what it does), consistent formatting, no clever one-liners, no dead code. If shorter and clearer conflict, clearer wins. The service worker cache name (`raatpharmacy-v10` in `sw.js`) must be bumped on every release that changes a cached file, or visitors keep seeing the old version.
 
 ## Design (premium, human — not AI-generic)
 

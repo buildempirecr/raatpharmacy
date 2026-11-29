@@ -25,6 +25,13 @@ BLOG_DIR = ROOT / "blog"
 SITE_URL = "https://buildempirecr.github.io/raatpharmacy"
 PUBLISHED = "2026-11-26"
 PUBLISHED_BN = "২৬ নভেম্বর ২০২৬"
+# Articles were first published 26 Nov; the DATA was re-verified and
+# expanded 29 Nov (round 3: 110 pharmacies). datePublished stays, but
+# dateModified, the "তথ্য যাচাই" line and the sitemap lastmod move to
+# the latest verification date, so readers and search engines see the
+# lists are current.
+MODIFIED = "2026-11-29"
+MODIFIED_BN = "২৯ নভেম্বর ২০২৬"
 
 
 def load_pharmacies():
@@ -154,12 +161,9 @@ def page_head(title, description, canonical, is_article=False, extra_head=""):
   <meta name="twitter:description" content="{escape(description)}">
   <meta name="twitter:image" content="{OG_IMAGE}">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Non-blocking fonts: a render-blocking font stylesheet delays
-       first paint on slow networks (see finder index.html). -->
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
+  <!-- Fonts are self-hosted (see the @font-face block at the top of
+       ../styles.css): no external stylesheet, and the service worker
+       precaches the woff2 files. -->
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="blog.css">
 {extra_head}</head>
@@ -190,7 +194,7 @@ def article_json_ld(article, canonical):
   "author": {{"@type": "Organization", "name": "RaatPharmacy", "url": "{SITE_URL}/"}},
   "publisher": {{"@type": "Organization", "name": "RaatPharmacy", "url": "{SITE_URL}/"}},
   "datePublished": "{PUBLISHED}",
-  "dateModified": "{PUBLISHED}",
+  "dateModified": "{MODIFIED}",
   "inLanguage": "bn",
   "mainEntityOfPage": {{"@type": "WebPage", "@id": "{canonical}"}}
 }}
@@ -294,7 +298,7 @@ def render_article(article, pharmacies):
     </nav>
     <article class="blog-article">
       <h1>{escape(article["h1"])}</h1>
-      <p class="blog-meta">প্রকাশ: {PUBLISHED_BN} · পড়তে প্রায় {bangla_digits(minutes)} মিনিট · তথ্য যাচাই: {PUBLISHED_BN}</p>
+      <p class="blog-meta">প্রকাশ: {PUBLISHED_BN} · পড়তে প্রায় {bangla_digits(minutes)} মিনিট · তথ্য যাচাই: {MODIFIED_BN}</p>
       <figure class="article-hero">
         <img src="../img/{article["image"]}" width="960" height="540" alt="{escape(article["image_alt"])}">
         <figcaption>ইলাস্ট্রেশন</figcaption>
@@ -308,7 +312,7 @@ def render_article(article, pharmacies):
       </aside>
       <section class="blog-verify">
         <h2>তথ্য যাচাই নিয়ে</h2>
-        <p>এই পাতার সব ফোন নম্বর, ঠিকানা ও সময় {PUBLISHED_BN} পর্যন্ত প্রকাশিত উৎস থেকে যাচাই করা — কোনো নম্বর বা সময় বানানো হয়নি। যেখানে যাচাই করা যায়নি, সেখানে “সময় নিশ্চিত নয়” বা “অযাচাইকৃত নম্বর” লেখা আছে। সময় বদলাতে পারে, তাই যাওয়ার আগে ফোন করে নিন। ভুল তথ্য চোখে পড়লে ফাইন্ডারে ফার্মেসি কার্ডের “সময় ভুল মনে হচ্ছে?” লিংক থেকে জানান।</p>
+        <p>এই পাতার সব ফোন নম্বর, ঠিকানা ও সময় {MODIFIED_BN} পর্যন্ত প্রকাশিত উৎস থেকে যাচাই করা — কোনো নম্বর বা সময় বানানো হয়নি। যেখানে যাচাই করা যায়নি, সেখানে “সময় নিশ্চিত নয়” বা “অযাচাইকৃত নম্বর” লেখা আছে। সময় বদলাতে পারে, তাই যাওয়ার আগে ফোন করে নিন। ভুল তথ্য চোখে পড়লে ফাইন্ডারে ফার্মেসি কার্ডের “সময় ভুল মনে হচ্ছে?” লিংক থেকে জানান।</p>
       </section>
       <section class="blog-related">
         <h2>আরও পড়ুন</h2>
@@ -678,7 +682,7 @@ def main():
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(
-            f"  <url><loc>{url}</loc><lastmod>{PUBLISHED}</lastmod></url>\n"
+            f"  <url><loc>{url}</loc><lastmod>{MODIFIED}</lastmod></url>\n"
             for url in urls
         )
         + "</urlset>\n"
