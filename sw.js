@@ -13,10 +13,10 @@
 //   timeout so a stalled connection falls back to the cache instead
 //   of hanging the page on its skeleton.
 // WHY the version in the cache name: a service worker only picks up
-// changed files when the cache name changes, so bump v10 -> v11 (and so
+// changed files when the cache name changes, so bump v11 -> v12 (and so
 // on) on every release that touches a cached file, or visitors keep
 // seeing the old version.
-const CACHE = 'raatpharmacy-v11';
+const CACHE = 'raatpharmacy-v12';
 const ASSETS = [
   './',
   'index.html',

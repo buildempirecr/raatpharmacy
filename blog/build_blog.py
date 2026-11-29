@@ -143,6 +143,7 @@ def page_head(title, description, canonical, is_article=False, extra_head=""):
 <html lang="bn">
 <head>
   <meta charset="utf-8">
+  <meta name="google-site-verification" content="pOnxgEBYCTvj-Zr0GRictYaGyazeryRh-k1D6x83MAc">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>{escape(title)}</title>
   <meta name="description" content="{escape(description)}">
