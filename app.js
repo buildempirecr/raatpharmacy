@@ -295,6 +295,7 @@ const I18N = {
     area: 'এলাকা', allAreas: 'সব এলাকা',
     openNow: 'এখন খোলা', closed: 'বন্ধ', hoursUnknown: 'সময় নিশ্চিত নয়',
     open24: 'সারারাত খোলা — ২৪ ঘণ্টা',
+    everyDay: 'প্রতিদিন',
     closesAt: 'বন্ধ হবে', opensAt: 'খুলবে',
     closesIn: mins => `বন্ধ হতে বাকি ${formatDuration(mins, 'bn')}`,
     opensIn: mins => `খুলতে বাকি ${formatDuration(mins, 'bn')}`,
@@ -372,6 +373,7 @@ const I18N = {
     area: 'Area', allAreas: 'All areas',
     openNow: 'Open now', closed: 'Closed', hoursUnknown: 'Hours not confirmed',
     open24: 'Open all night — 24 hours',
+    everyDay: 'every day',
     closesAt: 'Closes at', opensAt: 'Opens at',
     closesIn: mins => `Closes in ${formatDuration(mins, 'en')}`,
     opensIn: mins => `Opens in ${formatDuration(mins, 'en')}`,
@@ -459,6 +461,11 @@ try { corrections = JSON.parse(localStorage.getItem(CORRECTIONS_KEY) || '{}'); }
 try {
   const savedLang = localStorage.getItem(LANG_KEY);
   if (savedLang === 'bn' || savedLang === 'en') lang = savedLang;
+  // A shared ?lang=en link opens in English: the URL wins over the
+  // saved choice. (Round-4 audit: ?lang= was silently ignored, so an
+  // English deep link opened in Bangla.) Anything else is ignored.
+  const urlLang = new URLSearchParams(location.search).get('lang');
+  if (urlLang === 'bn' || urlLang === 'en') lang = urlLang;
 } catch (e) { /* storage unavailable: keep default */ }
 
 function loadCorrections() {
@@ -491,9 +498,57 @@ function clockText() {
 }
 
 // ---------- filtering / sorting ----------
+// Bangla spellings of the chain names, for search only. WHY: pharmacy
+// names are stored in Latin script, but visitors type in Bangla —
+// "লাজ" returned nothing while "lazz" found 50 (round-4 audit). The
+// first spellings are the ones the site's own guides already use
+// (লাজ ফার্মা, ইসলামিয়া, ইবনে সিনা, পপুলার…); the rest are straight
+// phonetic renderings of the Latin name. Search-only: nothing here is
+// ever displayed, so a spelling variant can only miss, never mislead.
+const BN_CHAIN_ALIASES = {
+  'Lazz Pharma': 'লাজ ফার্মা',
+  'Islamia Pharmacy': 'ইসলামিয়া',
+  'IBN SINA Pharmacy': 'ইবনে সিনা',
+  'Popular Medicine Corner': 'পপুলার মেডিসিন কর্নার',
+  'Tamanna Pharmacy': 'তামান্না',
+  'Care Pharmacy': 'কেয়ার',
+  'WellLife Pharmacy': 'ওয়েললাইফ',
+  'Green Life Hospital': 'গ্রিন লাইফ',
+  'Green Life Pharmacy': 'গ্রিন লাইফ',
+  'Khidmah Hospital': 'খিদমাহ',
+  'Square Hospital': 'স্কয়ার',
+  'Evercare Hospital': 'এভারকেয়ার',
+  'United Hospital': 'ইউনাইটেড',
+  '24 Hour Pharmacy': '২৪ আওয়ার ফার্মেসি',
+  'Lifeline Pharmacy': 'লাইফলাইন',
+  'Labaid Specialized Hospital': 'ল্যাবএইড',
+  'Dhaka Central International Medical College & Hospital': 'ঢাকা সেন্ট্রাল',
+  'MH Samorita Hospital': 'সামরিতা',
+  'Holy Family Red Crescent Medical College Hospital': 'হলি ফ্যামিলি',
+  'Bangladesh Pharmacy': 'বাংলাদেশ ফার্মেসি',
+  'Sadiya Pharmacy': 'সাদিয়া',
+  'Dhaka Pharmacy': 'ঢাকা ফার্মেসি',
+  'Bangladesh Specialized Hospital': 'বাংলাদেশ স্পেশালাইজড',
+  'Prescription Aid': 'প্রেসক্রিপশন এইড',
+};
+// Generic Bangla words a visitor types, mapped to the Latin word in
+// the data — "ফার্মেসি" must match "Pharmacy", "২৪" must match "24".
+// Longest first: "ফার্মেসি" before "ফার্মা", so one never eats the other.
+const BN_SEARCH_WORDS = [
+  ['ফার্মেসি', 'pharmacy'], ['ফার্মা', 'pharma'], ['হাসপাতাল', 'hospital'],
+  ['মেডিসিন', 'medicine'], ['কর্নার', 'corner'], ['আওয়ার', 'hour'],
+  ['ঢাকা', 'dhaka'],
+];
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+
 function matchesQuery(p, q) {
   if (!q) return true;
-  const query = q.toLowerCase();
+  // Normalise the query first: Bangla digits to Latin (a Bangla phone
+  // number must match the stored digits), then the generic words above.
+  // The old code lowercased only, so Bangla digits were stripped by the
+  // \D filter and "ফার্মেসি" matched nothing at all.
+  let query = q.toLowerCase().replace(/[০-৯]/g, d => BN_DIGITS.indexOf(d));
+  for (const [bn, en] of BN_SEARCH_WORDS) query = query.split(bn).join(en);
   // Phone numbers are searchable too: compare digits only, so
   // "01677 602 723", "01677602723" and "+8801677602723" all match the
   // same pharmacy, and the 5-digit hotlines (10616…) match as well.
@@ -515,8 +570,9 @@ function matchesQuery(p, q) {
       if (nd.includes(nq)) return true;
     }
   }
-  // Include the Bangla area name so Bangla search terms match too.
-  const hay = `${p.name} ${p.chain} ${p.area} ${areaLabel(p.area, 'bn')} ${p.address}`.toLowerCase();
+  // Include the Bangla area name and the Bangla chain alias so Bangla
+  // search terms match too ("গুলশান" and "লাজ" both work).
+  const hay = `${p.name} ${p.chain} ${BN_CHAIN_ALIASES[p.chain] || ''} ${p.area} ${areaLabel(p.area, 'bn')} ${p.address}`.toLowerCase();
   return hay.includes(query);
 }
 function distanceTo(p, loc) {
@@ -652,6 +708,18 @@ function buildCardActions(pharmacy, text) {
   return `<div class="actions">${callButton}${whatsappButton}${directionsButton}${shareButton}</div>`;
 }
 
+// Hours line in the visitor's language, built from the structured
+// hours (open/close) instead of the stored English hoursText — in
+// Bangla mode every card showed "7:00 AM – 3:00 AM, every day" in the
+// middle of Bangla text (round-4 audit). Entries with day-specific
+// hours or a midday break (2 of 110) keep the English hoursText,
+// marked lang="en", until their hours are stored per-day in the data.
+function hoursLineText(p, lang, text) {
+  if (p.hours24) return text.open24;
+  if (p.hoursByDay || !p.open || !p.close) return null;
+  return `${formatTime(p.open, lang)} – ${formatTime(p.close, lang)}, ${text.everyDay}`;
+}
+
 function cardHtml(p, text, date) {
   const today = date || new Date();
   const now = nowMinutes(today);
@@ -662,8 +730,9 @@ function cardHtml(p, text, date) {
   const en = lang === 'bn' ? ' lang="en"' : '';
   const badge = statusBadge(p, text, now, today);
   const late = isLateNight(p, today) ? `<span class="badge badge-late">${ICON_MOON}${escapeHtml(text.lateBadge)}</span>` : '';
-  const hoursLine = p.hours24
-    ? `<p class="hours-line"><strong>${escapeHtml(text.open24)}</strong></p>`
+  const hours = hoursLineText(p, lang, text);
+  const hoursLine = hours
+    ? `<p class="hours-line"><strong>${escapeHtml(hours)}</strong></p>`
     : p.hoursText
       ? `<p class="hours-line"><strong${en}>${escapeHtml(p.hoursText)}</strong></p>`
       : `<p class="hours-line">${escapeHtml(text.hoursUnknown)}</p>`;

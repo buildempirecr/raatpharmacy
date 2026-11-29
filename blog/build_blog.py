@@ -136,6 +136,7 @@ def page_head(title, description, canonical, is_article=False, extra_head=""):
     if is_article:
         article_meta = (
             f'  <meta property="article:published_time" content="{PUBLISHED}">\n'
+            f'  <meta property="article:modified_time" content="{MODIFIED}">\n'
             f'  <meta property="article:author" content="RaatPharmacy">\n'
         )
     return f"""<!DOCTYPE html>
@@ -160,6 +161,7 @@ def page_head(title, description, canonical, is_article=False, extra_head=""):
   <meta name="twitter:title" content="{escape(title)}">
   <meta name="twitter:description" content="{escape(description)}">
   <meta name="twitter:image" content="{OG_IMAGE}">
+  <meta name="theme-color" content="#06231f">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
   <!-- Fonts are self-hosted (see the @font-face block at the top of
        ../styles.css): no external stylesheet, and the service worker

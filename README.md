@@ -43,7 +43,8 @@ vercel --prod
 - **Emergency strip** — the national emergency number 999 first, then the DGHS health helpline 16263 and the published hotlines of the hospitals already in the data (Square 10616, Evercare 10678, United 10666), each a `tel:` link. Every number was verified 29 Nov 2026 from official or government sources; Dhaka Medical's number was left out because published sources disagree on it.
 - **"Tonight at a glance"** — a live-computed line above the results: how many pharmacies are open now, how many stay open late, and which open pharmacy closes latest (24h ones are named separately so they don't always win). Nothing is hardcoded; it recomputes on every render and on the 60-second status refresh.
 - **Per-area quick links** — one-tap chips under the hero showing the five areas with the most pharmacies open right now; tapping one applies that area + the open-now filter together.
-- **Search** by pharmacy name, area, address or phone number (Bangla + English; a phone search matches `01677…`, `+8801677…` and the spaced display form alike)
+- **Search** by pharmacy name, area, address or phone number (Bangla + English; a phone search matches `01677…`, `+8801677…` and the spaced display form alike). Bangla chain names work too — \"লাজ\" finds the 50 Lazz branches, \"২৪ আওয়ার\" finds the 24 Hour Pharmacy — and Bangla digits in a phone search are normalised, so \"০১৭৬৩৬৬৬৬৮৬\" finds the same pharmacy as `01763666686` (round 4: Bangla name search used to return nothing at all).
+- **Hours in the visitor's language** — the card's hours line is built from the structured open/close times, so Bangla mode shows \"৭:০০ সকাল – ৩:০০ রাত, প্রতিদিন\" instead of the English hours text (round 4). The two entries with day-specific hours or a midday break keep the English text, marked `lang="en"`, until their hours are stored per-day in the data.
 - **Empty search suggests the closest area** — a typo like "gulsan" offers "Did you mean Gulshan?" instead of a dead end
 - **"Open now" toggle** — computed live from the visitor's own clock, including overnight hours (e.g. 8:00 AM–1:30 AM counts as open at 1:00 AM) and per-day hours where a source states them (see "Day-based hours" below)
 - **"Open late into the night" filter** — 24h pharmacies, pharmacies open until midnight (24:00 / 00:00), and overnight ones closing 00:30–03:30. "Late" is decided from that day's real hours (including Friday closures), so a Friday-closed pharmacy never shows the badge on Friday.
@@ -100,7 +101,7 @@ raatpharmacy/
 ├── index.html            # Page structure + SEO/OG tags + JSON-LD
 ├── styles.css            # Night-friendly mobile-first styles, no framework
 ├── app.js                # All logic: open-now math, filters, i18n, corrections
-├── sw.js                 # Service worker (stale-while-revalidate shell, network-first data) — cache v10
+├── sw.js                 # Service worker (stale-while-revalidate shell, network-first data) — cache v11
 ├── manifest.webmanifest  # Installable PWA manifest
 ├── fonts/                # Self-hosted woff2 files (Hind Siliguri + Sora, precached by sw.js)
 ├── og.png                # Share preview image (1200×630)
@@ -112,6 +113,8 @@ raatpharmacy/
 ├── round3-geocode.py     # Research script: Nominatim retry (round 3, +4 coordinates)
 ├── round3-jsonld.py      # Regenerates the JSON-LD block in index.html from pharmacies.json
 ├── round3-regression.py  # Playwright regression (Chromium, 5 viewports × light/dark × bn/en)
+├── round4-seo-audit.py   # Static technical SEO audit: titles/descriptions/canonicals/OG/JSON-LD (regenerated + diffed)/sitemap/robots/internal links/images/headings/external requests — 0 errors, 0 warnings after round 4
+├── round4-regression.py  # Playwright regression incl. tonight-plan vs an independent Python computation, live zero-external-request check, font loading, WCAG contrast, touch targets, keyboard, Nearest (mocked geolocation), share, back/forward, 60s refresh, blog pages, offline reload
 ├── blog/
 │   ├── build_blog.py     # Generates all blog pages + sitemap + robots from pharmacies.json
 │   ├── blog.css          # Article typography (reuses styles.css for the rest)
@@ -124,17 +127,25 @@ raatpharmacy/
 └── README.md
 ```
 
+## Round 4 — SEO audit, bug hunt, design (29 Nov 2026)
+
+- **Technical SEO audit** (`round4-seo-audit.py`, static + live): every page checked for title/description length and duplicates, canonical correctness, OG + Twitter tags, JSON-LD validity (the home `ItemList` is diffed against a fresh `round3-jsonld.py` regeneration — byte-identical for all 110 pharmacies, phones and hours), sitemap accuracy (all 8 URLs exist, lastmod 2026-11-29), robots, internal links (all resolve), images (alt, width/height, lazy below fold), heading order, lang/viewport/favicon/manifest/theme-color, page weight, and external requests (zero, verified live in Chromium too). **Errors found and fixed:** blog pages had no `theme-color` meta (added in `blog/build_blog.py`, regenerated); articles had `dateModified` in JSON-LD but no `article:modified_time` meta (added); the home `<title>` sat after 90 KB of JSON-LD at the end of `<head>` (moved to line 7). **Not errors:** `hreflang` is deliberately absent — there is one URL per page with a JS language toggle, no `/en/` URLs, so hreflang would be wrong; blog-index thumbnails use `alt=""` correctly (decorative duplicate of the article hero, the card's heading link names the article); article hero images are not lazy-loaded because they are above the fold; the `wa.me` / Google Maps links in `app.js` are outbound links opened on tap, not fetched resources.
+- **Bugs found and fixed:** (1) Bangla chain-name search returned nothing — \"লাজ\" found 0 while \"lazz\" found 50. Fixed with a search-only Bangla alias table in `app.js` (`BN_CHAIN_ALIASES`, spellings already used in the site's own guides) plus Bangla-digit and generic-word normalisation, so \"০১৭৬৩৬৬৬৬৮৬\" and \"২৪ আওয়ার\" also work. (2) Hours line was English in Bangla mode on every card (\"7:00 AM – 3:00 AM, every day\"). Fixed by building the line from the structured open/close times with the localised `formatTime` — English output is unchanged. The 2 entries with day-specific hours keep the English text, marked `lang="en"`.
+- **Bugs found and fixed (continued):** (3) `?lang=en` in the URL was silently ignored — language came only from `localStorage` or the toggle, so an English deep link opened in Bangla. The URL now wins over the saved choice (invalid values ignored).
+- **Design:** no hero image (kept clean, per GM), no new decoration. `text-wrap: pretty` on the tonight-plan line and hero sub, `text-wrap: balance` on card titles, so long names no longer strand a word on the last line at phone widths. Light mode checked as carefully as dark (screenshots at 390/1200 px in both themes); contrast ≥4.5:1 verified by measurement on body, muted, badge, button and link text in both themes.
+- **Verification:** `round4-seo-audit.py` 0 errors / 0 warnings; `round4-regression.py` full matrix (320/360/390/768/1200 × dark/light × bn/en) plus tonight-plan numbers recomputed independently in Python from the data, zero external requests live, fonts loaded, contrast and touch targets measured, keyboard correction sheet, Nearest with mocked geolocation, share, back/forward, 60 s refresh, blog pages, offline reload — all passing. Service worker bumped v10 → v11.
+
 ## How to add a new article
 
 1. In `blog/build_blog.py`, add a new `body()` function (Bangla prose, 600–900 words) and an entry in `ARTICLES` with `slug`, `title` (≤60 chars), `description` (≤155 chars), `h1`, `lede`, `teaser`, `cta_href` (finder link with query params) and `cta_text`.
 2. Add the slug to `RELATED` (2–3 other articles) and to the other articles' related lists where it fits.
-3. Add the slug to the `ASSETS` list in `sw.js` and bump the cache name (`raatpharmacy-v10` → `v11`).
+3. Add the slug to the `ASSETS` list in `sw.js` and bump the cache name (`raatpharmacy-v11` → `v12`).
 4. If the article needs an illustration, add a flat illustration to `img/` (named `blog-<slug>.webp`, 960×540, WebP) and set the article's `image` + `image_alt` fields — never use a photo of a real pharmacy, and label every image as an illustration.
 5. Run `python3 blog/build_blog.py` and check the printed word counts and the verification script before pushing.
 
 ## Code style (readable code)
 
-This project is judged partly on readable code, so every line is written for a reader years from now: clear descriptive names (no cryptic abbreviations), short functions that do one thing, a short comment above each section explaining **why** it exists (not just what it does), consistent formatting, no clever one-liners, no dead code. If shorter and clearer conflict, clearer wins. The service worker cache name (`raatpharmacy-v10` in `sw.js`) must be bumped on every release that changes a cached file, or visitors keep seeing the old version.
+This project is judged partly on readable code, so every line is written for a reader years from now: clear descriptive names (no cryptic abbreviations), short functions that do one thing, a short comment above each section explaining **why** it exists (not just what it does), consistent formatting, no clever one-liners, no dead code. If shorter and clearer conflict, clearer wins. The service worker cache name (`raatpharmacy-v11` in `sw.js`) must be bumped on every release that changes a cached file, or visitors keep seeing the old version.
 
 ## Design (premium, human — not AI-generic)
 

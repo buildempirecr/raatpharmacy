@@ -348,7 +348,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 16px 40px; }
   font-size: clamp(28px, 6vw, 44px); font-weight: 800;
   letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance;
 }
-.hero-sub { margin: 10px 0 0; color: var(--muted); font-size: 16.5px; max-width: 62ch; }
+.hero-sub { margin: 10px 0 0; color: var(--muted); font-size: 16.5px; max-width: 62ch; text-wrap: pretty; }
 /* One-tap action for the 2 AM visitor: the single biggest button on
    the page, directly under the pitch. One tap filters to open
    pharmacies and scrolls to them — no hunting through filters. */
@@ -453,8 +453,10 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 16px 40px; }
   background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
 }
 
-/* Tonight at a glance, above the results: one live-computed line. */
-.tonight-plan { color: var(--text); font-size: 15px; font-weight: 600; margin: 2px 2px 4px; }
+/* Tonight at a glance, above the results: one live-computed line.
+   text-wrap: pretty keeps the long pharmacy name from stranding a
+   single word on the last line at phone widths. */
+.tonight-plan { color: var(--text); font-size: 15px; font-weight: 600; margin: 2px 2px 4px; text-wrap: pretty; }
 .tonight-plan:empty { display: none; }
 
 /* ---------- Layout ---------- */
@@ -573,7 +575,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 16px 40px; }
 .card-open:hover { box-shadow: inset 3px 0 0 var(--accent), var(--shadow-2); }
 .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .card-head > div:first-child { flex: 1 1 220px; min-width: 0; }
-.card h3 { margin: 0; font-family: "Sora", "Hind Siliguri", sans-serif; font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+.card h3 { margin: 0; font-family: "Sora", "Hind Siliguri", sans-serif; font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
 .card .area { color: var(--muted); font-size: 13.5px; margin: 3px 0 0; }
 .card-badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .badge {
